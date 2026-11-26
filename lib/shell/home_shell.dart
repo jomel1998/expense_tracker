@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_2/core/enums/transaction_type.dart';
 import 'package:flutter_application_2/features/dashboard/presentation/dashboard_screen.dart';
@@ -33,10 +34,52 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     );
   }
 
+  /// Handles the system/back button.
+  ///
+  /// If the user is on a secondary tab, back returns to the Home tab first.
+  /// On the Home tab, back asks whether to close the app.
+  Future<void> _handleBack() async {
+    if (_index != 0) {
+      setState(() => _index = 0);
+      return;
+    }
+    final shouldClose = await _confirmExit();
+    if (shouldClose) {
+      await SystemNavigator.pop();
+    }
+  }
+
+  Future<bool> _confirmExit() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Close app?'),
+        content: const Text('Do you want to close the app?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('No'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Yes'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleBack();
+      },
+      child: Scaffold(
+        body: IndexedStack(index: _index, children: _screens),
       floatingActionButton: FloatingActionButton(
         onPressed: _openAdd,
         child: const Icon(Icons.add),
@@ -63,6 +106,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               selectedIcon: Icon(Icons.person),
               label: 'Profile'),
         ],
+        ),
       ),
     );
   }

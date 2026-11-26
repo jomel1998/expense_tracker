@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_application_2/core/theme/app_theme.dart';
-import 'package:flutter_application_2/features/auth/presentation/auth_gate.dart';
 import 'package:flutter_application_2/features/settings/presentation/providers/theme_providers.dart';
+import 'package:flutter_application_2/features/splash/presentation/splash_screen.dart';
 
 class FinanceApp extends ConsumerWidget {
   const FinanceApp({super.key});
@@ -16,7 +16,7 @@ class FinanceApp extends ConsumerWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,
-      home: const AuthGate(),
+      home: const SplashScreen(),
     );
   }
 }
